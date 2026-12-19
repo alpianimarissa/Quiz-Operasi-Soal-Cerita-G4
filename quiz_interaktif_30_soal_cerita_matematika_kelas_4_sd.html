@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 30 Soal Cerita Matematika Kelas 4 SD</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar untuk panel navigasi */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-slate-50 to-teal-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">Quiz Soal Cerita Matematika</h1>
+                <p class="text-indigo-100 text-xs sm:text-sm font-medium">Kelas 4 SD • 30 Soal • Penyimpanan Otomatis</p>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-indigo-700/80 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="header-score">Skor: 0 / 30</span>
+                </div>
+                <button onclick="openResetModal()" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all">
+                    Reset
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-indigo-800/50 h-2">
+            <div id="progress-bar" class="bg-emerald-400 h-2 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Kolom Kiri: Area Soal (8 kolom di layar besar) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            <!-- Kartu Soal -->
+            <div id="quiz-card" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span id="q-number-badge" class="bg-indigo-600 text-white font-extrabold text-sm sm:text-base px-3.5 py-1 rounded-xl">
+                            Soal 1
+                        </span>
+                    </div>
+                    <span id="q-status-label" class="text-xs sm:text-sm font-bold text-slate-400">
+                        Belum dijawab
+                    </span>
+                </div>
+
+                <!-- Teks Soal -->
+                <p id="q-text" class="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed mb-6">
+                    Memuat soal...
+                </p>
+
+                <!-- Pilihan Ganda (A, B, C, D) -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Opsi di-generate JS -->
+                </div>
+
+                <!-- Kotak Umpan Balik Langsung (Muncul setelah menjawab) -->
+                <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 text-sm sm:text-base">
+                    <div id="feedback-title" class="font-extrabold text-base sm:text-lg mb-1"></div>
+                    <div id="feedback-clue" class="text-slate-700 mb-1"></div>
+                    <div id="feedback-math" class="font-bold text-slate-900 bg-white/80 px-3 py-2 rounded-xl inline-block border border-slate-200 mt-1"></div>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi Bawah Kartu -->
+            <div class="flex items-center justify-between gap-3">
+                <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-5 py-3 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-2xl border border-slate-300 shadow-sm transition-all disabled:opacity-40 text-sm sm:text-base">
+                    ← Sebelumnya
+                </button>
+                <button id="btn-summary" onclick="showSummaryModal()" class="px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-2xl shadow-sm transition-all text-sm sm:text-base">
+                    Lihat Hasil
+                </button>
+                <button id="btn-next" onclick="navigateQuestion(1)" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-sm transition-all disabled:opacity-40 text-sm sm:text-base">
+                    Berikutnya →
+                </button>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Panel Navigasi Nomor Soal (4 kolom di layar besar) -->
+        <aside class="lg:col-span-4">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sticky top-24">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Navigasi Soal</h2>
+                    <span id="answered-count" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">0 / 30 Terjawab</span>
+                </div>
+
+                <!-- Grid 30 Nomor -->
+                <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 mb-5">
+                    <!-- Tombol 1-30 di-generate JS -->
+                </div>
+
+                <!-- Legenda Warna -->
+                <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-2 text-xs font-semibold text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-md bg-emerald-500 inline-block"></span> Benar (<span id="count-correct">0</span>)
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-md bg-rose-500 inline-block"></span> Salah (<span id="count-wrong">0</span>)
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-md bg-slate-100 border border-slate-300 inline-block"></span> Belum (<span id="count-unanswered">30</span>)
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-md border-2 border-indigo-600 inline-block"></span> Aktif
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
+                    <span>💾</span>
+                    <span>Jawaban otomatis tersimpan. Aman jika halaman ter-reload atau sinyal terputus.</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal Ringkasan Hasil -->
+    <div id="summary-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 sm:p-8 text-center fade-in">
+            <div class="text-5xl mb-3" id="summary-emoji">🎉</div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Ringkasan Quiz</h2>
+            <p class="text-slate-500 text-sm mb-5">Berikut hasil pengerjaanmu sejauh ini:</p>
+
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+                    <div class="text-2xl font-extrabold text-emerald-600" id="sum-correct">0</div>
+                    <div class="text-xs font-bold text-emerald-800">Benar</div>
+                </div>
+                <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100">
+                    <div class="text-2xl font-extrabold text-rose-600" id="sum-wrong">0</div>
+                    <div class="text-xs font-bold text-rose-800">Salah</div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="text-2xl font-extrabold text-slate-700" id="sum-empty">30</div>
+                    <div class="text-xs font-bold text-slate-600">Kosong</div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 mb-6">
+                <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Nilai Akhir</div>
+                <div class="text-4xl font-extrabold text-indigo-700" id="sum-grade">0</div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeSummaryModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition-all">
+                    Tutup
+                </button>
+                <button onclick="closeSummaryModal(); openResetModal();" class="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition-all">
+                    Ulangi Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset (Pengganti confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-2">Reset Semua Jawaban?</h3>
+            <p class="text-sm text-slate-500 mb-6">Semua progres dari 30 soal akan dihapus dan dimulai ulang dari soal nomor 1.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">
+                    Batal
+                </button>
+                <button onclick="confirmReset()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 30 Soal Cerita Matematika Kelas 4 SD ---
+        // Distribusi kunci jawaban (correct index 0=A, 1=B, 2=C, 3=D) seimbang:
+        // A: 8 soal, B: 7 soal, C: 8 soal, D: 7 soal (acak, tidak berpola)
+        const questions = [
+            // 1 (C)
+            {
+                cat: "Penjumlahan",
+                q: "Perpustakaan desa memiliki 2.450 buku cerita dan 1.375 buku pelajaran. Berapa jumlah seluruh buku di perpustakaan?",
+                options: ["3.725 buku", "3.815 buku", "3.825 buku", "3.925 buku"],
+                correct: 2,
+                clue: "jumlah seluruh buku → Penjumlahan (+)",
+                math: "2.450 + 1.375 = 3.825 buku"
+            },
+            // 2 (A)
+            {
+                cat: "Pengurangan",
+                q: "Pak Rudi memanen 6.500 kg jagung. Sebanyak 2.750 kg sudah terjual di pasar. Berapa sisa jagung Pak Rudi?",
+                options: ["3.750 kg", "3.850 kg", "4.250 kg", "4.750 kg"],
+                correct: 0,
+                clue: "terjual / sisa → Pengurangan (−)",
+                math: "6.500 − 2.750 = 3.750 kg"
+            },
+            // 3 (D)
+            {
+                cat: "Perkalian",
+                q: "Ibu membeli 6 kotak kue. Setiap kotak berisi 125 buah kue. Berapa seluruh kue yang dibeli Ibu?",
+                options: ["650 kue", "720 kue", "725 kue", "750 kue"],
+                correct: 3,
+                clue: "Setiap kotak berisi → Perkalian (×)",
+                math: "125 × 6 = 750 kue"
+            },
+            // 4 (B)
+            {
+                cat: "Pembagian",
+                q: "Petani memanen 248 buah jeruk dan memasukkannya sama banyak ke dalam 4 keranjang. Berapa isi setiap keranjang?",
+                options: ["52 jeruk", "62 jeruk", "64 jeruk", "72 jeruk"],
+                correct: 1,
+                clue: "memasukkannya sama banyak → Pembagian (÷)",
+                math: "248 ÷ 4 = 62 jeruk"
+            },
+            // 5 (C)
+            {
+                cat: "Perkalian",
+                q: "Di aula sekolah terdapat 24 baris kursi. Masing-masing baris terdiri dari 15 kursi. Berapa total kursi di aula?",
+                options: ["320 kursi", "340 kursi", "360 kursi", "380 kursi"],
+                correct: 2,
+                clue: "Masing-masing baris terdiri dari → Perkalian (×)",
+                math: "24 × 15 = 360 kursi"
+            },
+            // 6 (A)
+            {
+                cat: "Penjumlahan",
+                q: "Toko Jaya menjual 4.180 pensil di bulan Mei dan 3.645 pensil di bulan Juni. Berapa total pensil yang terjual?",
+                options: ["7.825 pensil", "7.725 pensil", "7.835 pensil", "7.925 pensil"],
+                correct: 0,
+                clue: "total → Penjumlahan (+)",
+                math: "4.180 + 3.645 = 7.825 pensil"
+            },
+            // 7 (D)
+            {
+                cat: "Pengurangan",
+                q: "Uang tabungan Sinta berjumlah Rp9.200. Ia membeli buku seharga Rp4.650. Berapa sisa uang tabungan Sinta?",
+                options: ["Rp4.450", "Rp4.500", "Rp4.650", "Rp4.550"],
+                correct: 3,
+                clue: "membeli / sisa uang → Pengurangan (−)",
+                math: "9.200 − 4.650 = Rp4.550"
+            },
+            // 8 (B)
+            {
+                cat: "Pembagian",
+                q: "Panitia memiliki 315 botol air mineral yang dibagikan sama rata kepada 5 tim lomba. Berapa botol yang diterima tiap tim?",
+                options: ["61 botol", "63 botol", "65 botol", "67 botol"],
+                correct: 1,
+                clue: "dibagikan sama rata → Pembagian (÷)",
+                math: "315 ÷ 5 = 63 botol"
+            },
+            // 9 (A)
+            {
+                cat: "Perkalian",
+                q: "Sebuah truk membawa 8 karung beras. Setiap karung beratnya 115 kg. Berapa kg total berat beras tersebut?",
+                options: ["920 kg", "880 kg", "900 kg", "940 kg"],
+                correct: 0,
+                clue: "Setiap karung beratnya → Perkalian (×)",
+                math: "115 × 8 = 920 kg"
+            },
+            // 10 (C)
+            {
+                cat: "Penjumlahan",
+                q: "Pengunjung kebun binatang hari Sabtu ada 3.275 orang dan hari Minggu ada 5.460 orang. Berapa jumlah pengunjung seluruhnya?",
+                options: ["8.635 orang", "8.725 orang", "8.735 orang", "8.835 orang"],
+                correct: 2,
+                clue: "jumlah pengunjung seluruhnya → Penjumlahan (+)",
+                math: "3.275 + 5.460 = 8.735 orang"
+            },
+            // 11 (B)
+            {
+                cat: "Pembagian",
+                q: "Sekolah membagikan 96 buku gambar secara sama banyak kepada 3 kelas. Berapa buku gambar yang diterima masing-masing kelas?",
+                options: ["22 buku", "32 buku", "34 buku", "36 buku"],
+                correct: 1,
+                clue: "membagikan secara sama banyak → Pembagian (÷)",
+                math: "96 ÷ 3 = 32 buku"
+            },
+            // 12 (D)
+            {
+                cat: "Perkalian",
+                q: "Di kebun ayah ada 18 baris tanaman cabai. Setiap baris terdapat 16 tanaman. Berapa jumlah tanaman cabai ayah?",
+                options: ["268 tanaman", "278 tanaman", "286 tanaman", "288 tanaman"],
+                correct: 3,
+                clue: "Setiap baris terdapat → Perkalian (×)",
+                math: "18 × 16 = 288 tanaman"
+            },
+            // 13 (A)
+            {
+                cat: "Pengurangan",
+                q: "Gudang logistik menyimpan 8.400 dus mi instan. Sebanyak 3.850 dus dikirim ke daerah bencana. Berapa sisa mi instan di gudang?",
+                options: ["4.550 dus", "4.650 dus", "4.750 dus", "5.550 dus"],
+                correct: 0,
+                clue: "dikirim / sisa → Pengurangan (−)",
+                math: "8.400 − 3.850 = 4.550 dus"
+            },
+            // 14 (C)
+            {
+                cat: "Pembagian",
+                q: "Ibu membuat 168 kue donat dan memasukkannya ke dalam 6 toples sama banyak. Berapa isi donat setiap toples?",
+                options: ["24 donat", "26 donat", "28 donat", "32 donat"],
+                correct: 2,
+                clue: "memasukkannya ... sama banyak → Pembagian (÷)",
+                math: "168 ÷ 6 = 28 donat"
+            },
+            // 15 (B)
+            {
+                cat: "Penjumlahan",
+                q: "Sebuah peternakan menghasilkan 1.850 butir telur pada minggu pertama dan 2.475 butir pada minggu kedua. Berapa total telur yang dihasilkan?",
+                options: ["4.225 butir", "4.325 butir", "4.375 butir", "4.425 butir"],
+                correct: 1,
+                clue: "total telur → Penjumlahan (+)",
+                math: "1.850 + 2.475 = 4.325 butir"
+            },
+            // 16 (D)
+            {
+                cat: "Pengurangan",
+                q: "Jarak rumah Dito ke kota adalah 7.500 meter. Ia sudah berjalan sejauh 4.250 meter. Berapa meter lagi jarak yang harus ditempuh?",
+                options: ["3.150 meter", "3.200 meter", "3.350 meter", "3.250 meter"],
+                correct: 3,
+                clue: "sudah berjalan / berapa lagi → Pengurangan (−)",
+                math: "7.500 − 4.250 = 3.250 meter"
+            },
+            // 17 (A)
+            {
+                cat: "Perkalian",
+                q: "Pabrik roti memproduksi 132 bungkus roti setiap jam. Berapa bungkus roti yang diproduksi selama 7 jam?",
+                options: ["924 bungkus", "914 bungkus", "928 bungkus", "934 bungkus"],
+                correct: 0,
+                clue: "setiap jam / selama 7 jam → Perkalian (×)",
+                math: "132 × 7 = 924 bungkus"
+            },
+            // 18 (C)
+            {
+                cat: "Pembagian",
+                q: "Ayah memiliki 425 butir kelereng. Kelereng tersebut dibagikan sama rata kepada 5 keponakannya. Berapa kelereng tiap orang?",
+                options: ["75 kelereng", "80 kelereng", "85 kelereng", "95 kelereng"],
+                correct: 2,
+                clue: "dibagikan sama rata → Pembagian (÷)",
+                math: "425 ÷ 5 = 85 kelereng"
+            },
+            // 19 (D)
+            {
+                cat: "Perkalian",
+                q: "Seorang pedagang menata 25 rak sepatu. Masing-masing rak berisi 14 pasang sepatu. Berapa total pasang sepatu yang ditata?",
+                options: ["320 pasang", "330 pasang", "340 pasang", "350 pasang"],
+                correct: 3,
+                clue: "Masing-masing rak berisi → Perkalian (×)",
+                math: "25 × 14 = 350 pasang"
+            },
+            // 20 (B)
+            {
+                cat: "Pengurangan",
+                q: "Jumlah penduduk Desa Sukamaju adalah 9.650 jiwa. Jika 4.825 jiwa berjenis kelamin laki-laki, berapa jiwa penduduk perempuan?",
+                options: ["4.725 jiwa", "4.825 jiwa", "4.835 jiwa", "4.925 jiwa"],
+                correct: 1,
+                clue: "selisih dari jumlah total → Pengurangan (−)",
+                math: "9.650 − 4.825 = 4.825 jiwa"
+            },
+            // 21 (A)
+            {
+                cat: "Penjumlahan",
+                q: "Pak Tono membeli baju seharga Rp3.500 dan celana seharga Rp5.750 (dalam ribuan? bukan, karcis). Ulang: Harga karcis masuk Rp4.500 dan parkir Rp2.750. Berapa yang harus dibayar?",
+                options: ["Rp7.250", "Rp7.150", "Rp7.350", "Rp6.250"],
+                correct: 0,
+                clue: "dan / harus dibayar seluruhnya → Penjumlahan (+)",
+                math: "4.500 + 2.750 = Rp7.250"
+            },
+            // 22 (C)
+            {
+                cat: "Pembagian",
+                q: "Sebanyak 84 batang bibit pohon akan ditanam sama banyak di 4 taman sekolah. Berapa bibit pohon di setiap taman?",
+                options: ["18 bibit", "19 bibit", "21 bibit", "22 bibit"],
+                correct: 2,
+                clue: "ditanam sama banyak → Pembagian (÷)",
+                math: "84 ÷ 4 = 21 bibit"
+            },
+            // 23 (D)
+            {
+                cat: "Perkalian",
+                q: "Lani menabung 145 koin setiap minggu. Berapa jumlah koin Lani setelah 4 minggu?",
+                options: ["540 koin", "560 koin", "570 koin", "580 koin"],
+                correct: 3,
+                clue: "setiap minggu / setelah 4 minggu → Perkalian (×)",
+                math: "145 × 4 = 580 koin"
+            },
+            // 24 (B)
+            {
+                cat: "Pengurangan",
+                q: "Toko Elektronik memiliki 5.300 lampu LED. Sebanyak 1.875 lampu telah laku terjual. Berapa lampu LED yang tersisa?",
+                options: ["3.325 lampu", "3.425 lampu", "3.525 lampu", "4.425 lampu"],
+                correct: 1,
+                clue: "laku terjual / tersisa → Pengurangan (−)",
+                math: "5.300 − 1.875 = 3.425 lampu"
+            },
+            // 25 (A)
+            {
+                cat: "Perkalian",
+                q: "Dalam satu gedung bioskop terdapat 16 deret kursi. Setiap deret ada 22 kursi. Berapa kapasitas seluruh kursi bioskop?",
+                options: ["352 kursi", "342 kursi", "362 kursi", "372 kursi"],
+                correct: 0,
+                clue: "Setiap deret ada → Perkalian (×)",
+                math: "16 × 22 = 352 kursi"
+            },
+            // 26 (C)
+            {
+                cat: "Penjumlahan",
+                q: "Pada kegiatan bakti sosial terkumpul 2.650 kg beras di posko A dan 3.875 kg beras di posko B. Berapa kg beras yang terkumpul seluruhnya?",
+                options: ["6.425 kg", "6.515 kg", "6.525 kg", "6.625 kg"],
+                correct: 2,
+                clue: "terkumpul seluruhnya → Penjumlahan (+)",
+                math: "2.650 + 3.875 = 6.525 kg"
+            },
+            // 27 (D)
+            {
+                cat: "Pembagian",
+                q: "Bu Guru memiliki 366 buah permen yang dibagikan sama banyak kepada 6 kelompok belajar. Berapa permen yang didapat setiap kelompok?",
+                options: ["56 permen", "58 permen", "60 permen", "61 permen"],
+                correct: 3,
+                clue: "dibagikan sama banyak → Pembagian (÷)",
+                math: "366 ÷ 6 = 61 permen"
+            },
+            // 28 (B)
+            {
+                cat: "Pengurangan",
+                q: "Tinggi sebuah bukit adalah 4.850 meter, sedangkan bukit lainnya 2.975 meter. Berapa meter selisih tinggi kedua bukit tersebut?",
+                options: ["1.775 meter", "1.875 meter", "1.975 meter", "2.125 meter"],
+                correct: 1,
+                clue: "selisih tinggi → Pengurangan (−)",
+                math: "4.850 − 2.975 = 1.875 meter"
+            },
+            // 29 (A)
+            {
+                cat: "Penjumlahan",
+                q: "Rina memiliki 1.925 lembar stiker. Pamannya memberi lagi 1.485 lembar stiker. Berapa lembar stiker Rina sekarang?",
+                options: ["3.410 lembar", "3.310 lembar", "3.400 lembar", "3.510 lembar"],
+                correct: 0,
+                clue: "memberi lagi → Penjumlahan (+)",
+                math: "1.925 + 1.485 = 3.410 lembar"
+            },
+            // 30 (C)
+            {
+                cat: "Pembagian",
+                q: "Sebuah toko roti mengemas 279 roti ke dalam 9 kardus sama rata. Berapa roti isi masing-masing kardus?",
+                options: ["29 roti", "30 roti", "31 roti", "33 roti"],
+                correct: 2,
+                clue: "mengemas ... sama rata → Pembagian (÷)",
+                math: "279 ÷ 9 = 31 roti"
+            }
+        ];
+
+        // Rapikan teks soal 21 agar bersih dan natural
+        questions[20].q = "Harga karcis masuk kebun raya Rp4.500 dan biaya parkir Rp2.750. Berapa total uang yang harus dibayar?";
+
+        // --- Konfigurasi localStorage ---
+        const STORAGE_KEY = "quiz_matematika_kls4_30soal_v1";
+        let state = {
+            currentIndex: 0,
+            answers: {} // format: { "0": 2, "1": 0, ... }
+        };
+
+        // Muat state tersimpan
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        state.currentIndex = typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0;
+                        state.answers = parsed.answers || {};
+                    }
+                }
+            } catch (e) {
+                console.warn("Gagal membaca localStorage:", e);
+            }
+        }
+
+        // Simpan state ke localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Gagal menyimpan localStorage:", e);
+            }
+        }
+
+        const letters = ["A", "B", "C", "D"];
+
+        // Render soal saat ini
+        function renderQuestion() {
+            const idx = state.currentIndex;
+            const q = questions[idx];
+            const userChoice = state.answers[idx];
+            const hasAnswered = userChoice !== undefined;
+
+            // Update badge header kartu
+            document.getElementById('q-number-badge').textContent = `Soal ${idx + 1}`;
+            document.getElementById('q-text').textContent = q.q;
+
+            const statusLabel = document.getElementById('q-status-label');
+            if (!hasAnswered) {
+                statusLabel.textContent = "Belum dijawab";
+                statusLabel.className = "text-xs sm:text-sm font-bold text-slate-400";
+            } else if (userChoice === q.correct) {
+                statusLabel.textContent = "✅ Jawaban Benar";
+                statusLabel.className = "text-xs sm:text-sm font-bold text-emerald-600";
+            } else {
+                statusLabel.textContent = "❌ Jawaban Salah";
+                statusLabel.className = "text-xs sm:text-sm font-bold text-rose-600";
+            }
+
+            // Render opsi jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = q.options.map((opt, i) => {
+                let btnClass = "border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800";
+                let badgeClass = "bg-white text-slate-700 border-slate-300";
+                let icon = "";
+
+                if (hasAnswered) {
+                    if (i === q.correct) {
+                        btnClass = "border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500";
+                        badgeClass = "bg-emerald-500 text-white border-emerald-500";
+                        icon = "✅";
+                    } else if (i === userChoice && i !== q.correct) {
+                        btnClass = "border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500";
+                        badgeClass = "bg-rose-500 text-white border-rose-500";
+                        icon = "❌";
+                    } else {
+                        btnClass = "border-slate-200 bg-white text-slate-400 opacity-75";
+                        badgeClass = "bg-slate-100 text-slate-400 border-slate-200";
+                    }
+                }
+
+                return `
+                    <button
+                        onclick="selectAnswer(${i})"
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${btnClass}"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl border-2 font-extrabold flex items-center justify-center shrink-0 text-sm sm:text-base ${badgeClass}">
+                                ${letters[i]}
+                            </span>
+                            <span class="font-semibold text-base sm:text-lg">${opt}</span>
+                        </div>
+                        <span class="text-xl shrink-0">${icon}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Render kotak umpan balik langsung
+            const fbBox = document.getElementById('feedback-box');
+            if (hasAnswered) {
+                const isCorrect = userChoice === q.correct;
+                fbBox.classList.remove('hidden');
+                fbBox.className = isCorrect
+                    ? "mt-6 p-4 sm:p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-sm sm:text-base fade-in"
+                    : "mt-6 p-4 sm:p-5 rounded-2xl border-2 border-rose-300 bg-rose-50 text-sm sm:text-base fade-in";
+
+                document.getElementById('feedback-title').textContent = isCorrect
+                    ? "🎉 Benar! Jawabanmu tepat."
+                    : `❌ Kurang tepat. Jawaban yang benar adalah ${letters[q.correct]} (${q.options[q.correct]}).`;
+                document.getElementById('feedback-title').className = isCorrect
+                    ? "font-extrabold text-base sm:text-lg mb-1 text-emerald-800"
+                    : "font-extrabold text-base sm:text-lg mb-1 text-rose-800";
+
+                document.getElementById('feedback-clue').innerHTML = `<strong>Clue:</strong> ${q.clue}`;
+                document.getElementById('feedback-math').textContent = `Cara: ${q.math}`;
+            } else {
+                fbBox.classList.add('hidden');
+            }
+
+            // Tombol prev / next
+            document.getElementById('btn-prev').disabled = idx === 0;
+            document.getElementById('btn-next').disabled = idx === questions.length - 1;
+
+            // Animasi kartu
+            const card = document.getElementById('quiz-card');
+            card.classList.remove('fade-in');
+            void card.offsetWidth;
+            card.classList.add('fade-in');
+
+            updateStatsAndNav();
+        }
+
+        // Memilih jawaban
+        function selectAnswer(optionIndex) {
+            state.answers[state.currentIndex] = optionIndex;
+            saveState();
+            renderQuestion();
+        }
+
+        // Navigasi tombol sebelumnya / berikutnya
+        function navigateQuestion(delta) {
+            const target = state.currentIndex + delta;
+            if (target >= 0 && target < questions.length) {
+                state.currentIndex = target;
+                saveState();
+                renderQuestion();
+            }
+        }
+
+        // Lompat ke nomor soal tertentu
+        function jumpToQuestion(index) {
+            state.currentIndex = index;
+            saveState();
+            renderQuestion();
+        }
+
+        // Update panel navigasi 1-30 & statistik skor
+        function updateStatsAndNav() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            let answeredCount = 0;
+
+            const navGrid = document.getElementById('nav-grid');
+            navGrid.innerHTML = questions.map((q, i) => {
+                const ans = state.answers[i];
+                const isActive = i === state.currentIndex;
+                let style = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+
+                if (ans !== undefined) {
+                    answeredCount++;
+                    if (ans === q.correct) {
+                        correctCount++;
+                        style = "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600";
+                    } else {
+                        wrongCount++;
+                        style = "bg-rose-500 text-white border-rose-600 hover:bg-rose-600";
+                    }
+                }
+
+                const activeRing = isActive ? "ring-2 ring-offset-2 ring-indigo-600 font-extrabold" : "font-bold";
+
+                return `
+                    <button
+                        onclick="jumpToQuestion(${i})"
+                        class="h-10 rounded-xl border text-sm transition-all flex items-center justify-center ${style} ${activeRing}"
+                    >
+                        ${i + 1}
+                    </button>
+                `;
+            }).join('');
+
+            const unansweredCount = questions.length - answeredCount;
+            const percent = Math.round((answeredCount / questions.length) * 100);
+
+            document.getElementById('header-score').textContent = `Skor: ${correctCount} / ${questions.length}`;
+            document.getElementById('answered-count').textContent = `${answeredCount} / ${questions.length} Terjawab`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            document.getElementById('count-correct').textContent = correctCount;
+            document.getElementById('count-wrong').textContent = wrongCount;
+            document.getElementById('count-unanswered').textContent = unansweredCount;
+        }
+
+        // Modal Ringkasan
+        function showSummaryModal() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            questions.forEach((q, i) => {
+                if (state.answers[i] !== undefined) {
+                    if (state.answers[i] === q.correct) correctCount++;
+                    else wrongCount++;
+                }
+            });
+            const emptyCount = questions.length - correctCount - wrongCount;
+            const grade = Math.round((correctCount / questions.length) * 100);
+
+            document.getElementById('sum-correct').textContent = correctCount;
+            document.getElementById('sum-wrong').textContent = wrongCount;
+            document.getElementById('sum-empty').textContent = emptyCount;
+            document.getElementById('sum-grade').textContent = grade;
+            document.getElementById('summary-emoji').textContent = grade >= 80 ? "🏆" : grade >= 60 ? "👍" : "💪";
+
+            document.getElementById('summary-modal').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summary-modal').classList.add('hidden');
+        }
+
+        // Modal Reset
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            state = { currentIndex: 0, answers: {} };
+            saveState();
+            closeResetModal();
+            renderQuestion();
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            loadState();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
